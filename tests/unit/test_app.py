@@ -56,10 +56,14 @@ def _viewer_html(at):
 
 
 def test_page_layout_follows_other_projects():
-    """見出しの形は他のプロジェクトと同じ（streamlit スキル §11）: `st.title`（英語名 - 日本語の説明）＋説明文、
-    「ℹ️ プログラム説明」の開閉枠、セクション名だけの `st.subheader`（単一の用途なので Step 番号は付けない）。"""
+    """見出しの形は他のプロジェクトと同じ（streamlit スキル §11）: `st.title`＋説明文（文言は config.py。
+    ユーザーが調整するのでテストでは固定しない）、「ℹ️ プログラム説明」の開閉枠、
+    セクション名だけの `st.subheader`（単一の用途なので Step 番号は付けない）。"""
+    import config
+
     at = _app()
-    assert [t.value for t in at.title] == ["DXF Browser Viewer - DXF図面ブラウザ表示・ラベル検索"]
+    assert [t.value for t in at.title] == [config.TITLE]
+    assert config.SUBTITLE in [m.value for m in at.markdown]
     assert [e.label for e in at.expander] == ["ℹ️ プログラム説明"]
     assert [h.value for h in at.subheader] == ["ファイルのアップロード", "図面の表示"]
     assert any("検索した文字を赤く" in i.value for i in at.info)  # 説明は st.info（他と同じ）
