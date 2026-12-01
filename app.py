@@ -46,6 +46,9 @@ def show_viewer(page: ViewerPage) -> None:
         components.html(page.html, height=config.VIEWER_HEIGHT_PX)
 
 
+st.title(config.TITLE)
+st.write(config.SUBTITLE)
+
 # 日本語の文字だけを英数字より小さく（94%）表示する（streamlit スキル §11。DXF-diff-manager と同じ）
 st.markdown("""
     <style>
@@ -67,20 +70,10 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-st.title("DXF Browser Viewer")
-st.write("DXF ファイルをブラウザで表示し、ラベル（文字）を検索します。")
+with st.expander("ℹ️ プログラム説明", expanded=False):
+    st.info("\n".join(config.USAGE_STEPS))
 
-with st.expander("使い方", expanded=False):
-    st.markdown(
-        "- DXF ファイルをアップロードします（複数可。あとから追加もできます）。一覧から表示する図面を選びます。\n"
-        "- 図面の操作: ホイール・ピンチで拡大縮小、ドラッグで移動、ダブルクリックで全体表示。"
-        "左パネルの「ズーム感度」で拡大縮小の速さを調整できます。\n"
-        "- Search: ラベルを入力して「検索」（Enter でも可）。一致した文字をすべて黄色の枠で囲みます。"
-        "「クリア」で枠を消します。全角・半角、書式コードの違いは区別しません。"
-        "大文字小文字は既定では区別しません（チェックで区別・完全一致にできます）。\n"
-        "- DXF-diff-manager・DXF-visual-diff が出力した差分DXFを開くと、レイヤー一覧と表示プリセットも使えます。"
-    )
-
+st.subheader("ファイルのアップロード")
 uploaded = st.file_uploader("DXF ファイル（複数可・追加可）", accept_multiple_files=True, key="dxf_uploader")
 # `type=` は付けない（フォルダの中身に別の拡張子が混ざると一部が読み込まれなくなる。streamlit スキル §3）
 files = [f for f in (uploaded or []) if is_dxf_name(f.name)]
@@ -88,6 +81,8 @@ skipped = len(uploaded or []) - len(files)
 if skipped:
     st.caption(f"DXF 以外の {skipped} 件は無視しました。")
 
+st.divider()
+st.subheader("図面の表示")
 if not files:
     st.info("DXF ファイルをアップロードしてください。")
 else:
