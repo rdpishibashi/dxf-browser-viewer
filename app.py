@@ -1,50 +1,18 @@
-"""DXF Browser Viewer — DXF ファイルをブラウザで表示し、ラベルを検索する（View 層）。
+"""DXF Browser Viewer — DXF ファイルをブラウザで表示し、ラベルを検索する（起動とページ全体の流れ）。
 
-処理は model/ に置く。viewer の描画・Search は model/dxf_preview.py（DXF-diff-manager と共有）、
-差分DXFかどうかの判定と HTML の組み立ては model/viewer_service.py。
+- app.py: ページ設定・見出し・説明・アップロード・セクションの流れ（他のプロジェクトと同じく、ページの骨組みはここ）
+- view/viewer_panel.py: 「図面の表示」（図面の選択と viewer）
+- model/: 処理（streamlit 非依存）。viewer の描画・Search は model/dxf_preview.py（DXF-diff-manager と共有）
+- config.py: 設定値・見出し・プログラム説明の文章
 """
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 import config
-from model.viewer_service import MODE_DIFF, ViewerPage, build_viewer
+from model.uploads import is_dxf_name
+from view.viewer_panel import render_viewer_panel
 
 st.set_page_config(page_title="DXF Browser Viewer", page_icon="📐", layout="wide")
-
-
-@st.cache_data(show_spinner=config.RENDER_SPINNER_TEXT, max_entries=config.RENDER_CACHE_ENTRIES)
-def render_viewer(dxf_bytes: bytes) -> ViewerPage:
-    """DXF のバイト列から viewer を作る（バイト列をキーにキャッシュ。同じ図面を選び直しても描き直さない）。"""
-    return build_viewer(dxf_bytes, config.VIEWER_HEIGHT_PX)
-
-
-def is_dxf_name(name: str) -> bool:
-    return name.lower().endswith(".dxf")
-
-
-def display_names(files) -> dict:
-    """file_id → 一覧に出す名前。同じ名前のファイルが複数あるときは (2)(3) を付けて区別する。"""
-    seen = {}
-    names = {}
-    for f in files:
-        seen[f.name] = seen.get(f.name, 0) + 1
-        names[f.file_id] = f.name if seen[f.name] == 1 else f"{f.name} ({seen[f.name]})"
-    return names
-
-
-def show_viewer(page: ViewerPage) -> None:
-    mode = "差分DXF（レイヤー一覧つき）" if page.mode == MODE_DIFF else "通常のDXF（元の色）"
-    st.caption(f"表示モード: {mode} ／ 検索できる文字: {page.text_count:,} 件")
-    if not page.has_cjk_font and not page.empty:
-        st.caption("⚠️ 日本語フォントが見つからないため、日本語の文字は表示されません。")
-    if len(page.html) > config.PREVIEW_WARN_BYTES:
-        st.caption(f"⚠️ 図面が大きいため表示に時間がかかる場合があります（約 {len(page.html) / 1024 / 1024:.0f}MB）。")
-    if hasattr(st, "iframe"):  # components.v1.html は廃止予定（st.iframe は新しい Streamlit のみ）
-        st.iframe(page.html, height=config.VIEWER_HEIGHT_PX)
-    else:
-        components.html(page.html, height=config.VIEWER_HEIGHT_PX)
-
 
 st.title(config.TITLE)
 st.write(config.SUBTITLE)
@@ -86,15 +54,4 @@ st.subheader("図面の表示")
 if not files:
     st.info("DXF ファイルをアップロードしてください。")
 else:
-    names = display_names(files)
-    ids = [f.file_id for f in files]
-    # 選んでいたファイルが外されたら、先頭に戻す
-    if st.session_state.get("selected_file_id") not in ids:
-        st.session_state.pop("selected_file_id", None)
-    selected_id = st.selectbox("表示する図面", ids, format_func=lambda i: names[i], key="selected_file_id",
-                               width=max(240, min(640, 14 * max(len(n) for n in names.values()) + 60)))
-    selected = next(f for f in files if f.file_id == selected_id)
-    try:
-        show_viewer(render_viewer(selected.getvalue()))
-    except Exception as e:  # 読めない DXF（壊れている・DXF でない）でも、他のファイルは選べるままにする
-        st.error(f"「{selected.name}」を DXF として読み込めませんでした: {e}")
+    render_viewer_panel(files)
