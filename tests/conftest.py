@@ -41,3 +41,24 @@ def make_dxf(layers=None, labels=None, off=()):
 
 def make_empty_dxf() -> bytes:
     return dxf_bytes(ezdxf.new("R2018"))
+
+
+PAPER_LAYOUT = "ICADSX Layout"
+
+
+def make_paper_layout_dxf(paper_content=True) -> bytes:
+    """モデル空間に線と文字 MODEL-TEXT、ペーパースペース「ICADSX Layout」に枠の線と文字 FRAME-TEXT と、
+    モデル空間を映す VIEWPORT を持つ DXF（図面枠・図面情報をペーパースペースに持つ ICADSX の図面の形）。
+
+    paper_content=False なら、ペーパースペースの「ICADSX Layout」は作るが何も置かない（描かれるものが無いレイアウト）。"""
+    doc = ezdxf.new("R2018")
+    msp = doc.modelspace()
+    msp.add_line((0, 0), (100, 50))
+    msp.add_text("MODEL-TEXT", height=5, dxfattribs={"insert": (10, 10)})
+    paper = doc.layouts.new(PAPER_LAYOUT)
+    if paper_content:
+        paper.add_line((0, 0), (400, 0))
+        paper.add_text("FRAME-TEXT", height=5, dxfattribs={"insert": (20, 200)})
+        paper.add_viewport(center=(150, 100), size=(200, 100), view_center_point=(50, 25), view_height=100)
+    return dxf_bytes(doc)
+

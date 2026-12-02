@@ -20,7 +20,12 @@ def render_viewer(dxf_bytes: bytes) -> ViewerPage:
 
 
 def show_viewer(page: ViewerPage) -> None:
-    mode = "差分DXF（レイヤー一覧つき）" if page.mode == MODE_DIFF else "通常のDXF（元の色）"
+    if page.mode == MODE_DIFF:
+        mode = "差分DXF（レイヤー一覧つき）"
+    elif page.layout_name:
+        mode = f"通常のDXF（元の色・レイアウト「{page.layout_name}」）"
+    else:
+        mode = "通常のDXF（元の色）"
     st.caption(f"表示モード: {mode} ／ 検索できる文字: {page.text_count:,} 件")
     if not page.has_cjk_font and not page.empty:
         st.caption("⚠️ 日本語フォントが見つからないため、日本語の文字は表示されません。")

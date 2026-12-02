@@ -14,7 +14,7 @@ import os
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from conftest import DIFF_LAYERS, make_dxf
+from conftest import DIFF_LAYERS, PAPER_LAYOUT, make_dxf, make_paper_layout_dxf
 
 APP = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app.py")
 MIME = "application/octet-stream"
@@ -151,3 +151,12 @@ def test_uploaded_files_are_not_kept_in_session_state():
     _upload(at, [PLAIN, DIFF])
     kept = {k for k in at.session_state.keys() if k != "dxf_uploader"}
     assert kept <= {"selected_file_id"}
+
+
+def test_icadsx_layout_name_is_shown_in_caption():
+    """ペーパースペース「ICADSX Layout」を描いた図面では、表示中のレイアウト名を caption に出す。"""
+    at = _app()
+    _upload(at, [_file("icadsx.dxf", make_paper_layout_dxf())])
+    assert any("通常のDXF" in c and PAPER_LAYOUT in c and "2 件" in c for c in _captions(at))
+    _upload(at, [PLAIN])
+    assert not any(PAPER_LAYOUT in c for c in _captions(at))
