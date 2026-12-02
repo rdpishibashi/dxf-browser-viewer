@@ -13,7 +13,7 @@ import re
 
 import pytest
 
-from conftest import DIFF_LAYERS, LEGACY_LAYERS, make_dxf, make_empty_dxf
+from conftest import DIFF_LAYERS, LEGACY_LAYERS, PAPER_LAYOUT, make_dxf, make_empty_dxf, make_paper_layout_dxf
 from model.viewer_service import DIFF_LAYER_NAMES, MODE_DIFF, MODE_DRAWING, build_viewer, is_diff_dxf
 
 
@@ -79,3 +79,30 @@ def test_height_is_applied_and_html_is_self_contained():
 def test_unreadable_bytes_raise():
     with pytest.raises(Exception):
         build_viewer(b"this is not a dxf file", 720)
+
+
+# ICADSX の図面: 図面枠・図面情報はペーパースペース「ICADSX Layout」にある（DXF-viewer と同じ規則で、名前があればそれを描く）
+
+def test_dxf_with_icadsx_layout_shows_the_paper_layout_with_search_index():
+    page = build_viewer(make_paper_layout_dxf(), 720)
+    assert page.mode == MODE_DRAWING and not page.empty
+    assert page.layout_name == PAPER_LAYOUT
+    assert page.text_count == 2  # FRAME-TEXT（ペーパースペース）と MODEL-TEXT（ビューポート越しのモデル空間）
+
+
+def test_dxf_without_icadsx_layout_shows_model_space():
+    page = build_viewer(make_dxf(None, labels={"0": "HELLO"}), 720)
+    assert page.layout_name is None and page.text_count == 1
+
+
+def test_empty_icadsx_layout_falls_back_to_model_space():
+    """ペーパースペース「ICADSX Layout」に何も描かれなければ、モデル空間で描き直す（図面が真っ白にならない）。"""
+    page = build_viewer(make_paper_layout_dxf(paper_content=False), 720)
+    assert page.layout_name is None and not page.empty
+    assert page.text_count == 1  # MODEL-TEXT
+
+
+def test_diff_dxf_ignores_paper_layout():
+    """差分DXFの描画・判定はモデル空間だけ（レイヤー一覧つきのまま。layout_name は付かない）。"""
+    page = build_viewer(make_dxf(DIFF_LAYERS), 720)
+    assert page.mode == MODE_DIFF and page.layout_name is None
