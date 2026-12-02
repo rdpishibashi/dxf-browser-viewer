@@ -14,8 +14,8 @@ DXF-browser-viewer で図面枠・図面情報つきで表示されること（�
 """
 import os
 
-from model.dxf_preview import render_drawing_svg
-from model.viewer_service import PAPER_LAYOUT_NAME, build_viewer
+from model.dxf_preview import PAPER_LAYOUT_NAME, render_drawing_svg
+from model.viewer_service import build_viewer
 
 SAMPLE_NAME = "EE5322-455-01B.dxf"  # curated の problems/。カタログ上「図面枠が Paper Space にのみ存在」
 _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
