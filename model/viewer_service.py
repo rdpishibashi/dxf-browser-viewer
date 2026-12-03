@@ -36,6 +36,13 @@ LEGACY_LAYER_MAP = {
 LEGACY_COPY_LAYERS = frozenset({"OLD_ALL", "NEW_ALL"})
 LEGACY_LAYER_NAMES = frozenset(LEGACY_LAYER_MAP) | LEGACY_COPY_LAYERS
 
+# レイヤー一覧の表示名のうち、このアプリだけ共有の `dxf_preview.PREVIEW_LAYERS` から変えるもの（2026-12-03 ユーザー指示。
+# 共有ファイルは変えず、描画後に差し替える。DXF-diff-manager などの画面は「…（NEW座標）」のまま）
+LAYER_LABEL_OVERRIDES = {
+    "UNCHANGED_OFFSET_NEW": "オフセット一致（NEW）",
+    "UNCHANGED_OFFSET_OLD": "オフセット一致（OLD）",
+}
+
 KIND_CURRENT = "current"  # 現行の差分DXF（5レイヤーの全部または一部）
 KIND_LEGACY = "legacy"    # 旧形式の差分DXF
 
@@ -113,6 +120,8 @@ def build_viewer(dxf_bytes: bytes, height_px: int) -> ViewerPage:
         if kind == KIND_LEGACY:
             dxf_bytes = _legacy_to_current_bytes(doc)
         result = render_layers_svg(dxf_bytes, collect_texts=True)
+        for layer in result.layers:
+            layer.label = LAYER_LABEL_OVERRIDES.get(layer.name, layer.label)
         html = build_viewer_html(result, height_px=height_px, layer_panel=True, search_panel=True)
         mode = MODE_DIFF
     else:

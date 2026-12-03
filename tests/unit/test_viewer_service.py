@@ -85,6 +85,14 @@ def test_legacy_without_offset_layers_disables_the_two_offset_rows():
     assert rows["ADDED"] == (False, 2) and rows["DELETED"] == (False, 2) and rows["UNCHANGED"] == (False, 2)
 
 
+@pytest.mark.parametrize("layers", [DIFF_LAYERS, LEGACY_LAYERS])
+def test_offset_layer_labels_have_no_coordinate_suffix(layers):
+    """レイヤー一覧のオフセット2行は「（NEW）」「（OLD）」と表示する（共有の dxf_preview.py の「…座標」から差し替える）。"""
+    html = build_viewer(make_dxf(layers), 720).html
+    assert "オフセット一致（NEW）" in html and "オフセット一致（OLD）" in html
+    assert "座標）" not in html
+
+
 def test_current_diff_dxf_is_not_marked_legacy():
     assert build_viewer(make_dxf(DIFF_LAYERS), 720).legacy_diff is False
 
