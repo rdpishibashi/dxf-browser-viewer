@@ -86,10 +86,10 @@ def test_legacy_without_offset_layers_disables_the_two_offset_rows():
 
 
 @pytest.mark.parametrize("layers", [DIFF_LAYERS, LEGACY_LAYERS])
-def test_offset_layer_labels_have_no_coordinate_suffix(layers):
-    """レイヤー一覧のオフセット2行は「（NEW）」「（OLD）」と表示する（共有の dxf_preview.py の「…座標」から差し替える）。"""
+def test_offset_layer_labels_are_hosei(layers):
+    """レイヤー一覧のオフセット2行は「オフセットNEW補正」「オフセットOLD補正」（共有の dxf_preview.py の表示名がそのまま出る）。"""
     html = build_viewer(make_dxf(layers), 720).html
-    assert "オフセット一致（NEW）" in html and "オフセット一致（OLD）" in html
+    assert "オフセットNEW補正" in html and "オフセットOLD補正" in html
     assert "座標）" not in html
 
 
