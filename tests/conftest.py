@@ -10,6 +10,8 @@ import ezdxf
 DIFF_LAYERS = ["ADDED", "DELETED", "UNCHANGED", "UNCHANGED_OFFSET_OLD", "UNCHANGED_OFFSET_NEW"]
 LEGACY_LAYERS = ["OLD_DELETED", "NEW_ADDED", "UNCHANGED", "OLD_UNCHANGED_OFFSET", "NEW_UNCHANGED_OFFSET",
                  "OLD_ALL", "NEW_ALL"]
+# 旧形式でオフセット補正なしで出力したもの（オフセットのレイヤーが無い）
+LEGACY_NO_OFFSET_LAYERS = ["OLD_DELETED", "NEW_ADDED", "UNCHANGED", "OLD_ALL", "NEW_ALL"]
 
 
 def dxf_bytes(doc) -> bytes:
