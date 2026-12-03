@@ -20,7 +20,9 @@ def render_viewer(dxf_bytes: bytes) -> ViewerPage:
 
 
 def show_viewer(page: ViewerPage) -> None:
-    if page.mode == MODE_DIFF:
+    if page.legacy_diff:
+        mode = "差分DXF（旧形式のレイヤー名を読み替え・レイヤー一覧つき）"
+    elif page.mode == MODE_DIFF:
         mode = "差分DXF（レイヤー一覧つき）"
     elif page.layout_name:
         mode = f"通常のDXF（元の色・レイアウト「{page.layout_name}」）"

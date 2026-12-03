@@ -3,7 +3,7 @@
 
 - 繰り返しのアップロード: 複数のファイルを入れて一覧から選べる。あとからファイルを足しても、外しても動く
   （戻り値を溜めず、毎回 file_uploader の現在の値から作る。外したファイルを選んでいたら先頭に戻る）
-- 差分DXFには「差分DXF」、それ以外には「通常のDXF」のモードで viewer を出す（どちらも Search つき）
+- 差分DXFには「差分DXF」（旧形式は「旧形式」つき）、それ以外には「通常のDXF」のモードで viewer を出す（どちらも Search つき）
 - DXF 以外の拡張子は無視（`type=` を付けない代わりにサーバー側で絞る）。同名のファイルは (2) で区別
 - 読めない DXF は st.error で知らせ、他のファイルは選べるまま
 
@@ -14,7 +14,7 @@ import os
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from conftest import DIFF_LAYERS, PAPER_LAYOUT, make_dxf, make_paper_layout_dxf
+from conftest import DIFF_LAYERS, LEGACY_LAYERS, PAPER_LAYOUT, make_dxf, make_paper_layout_dxf
 
 APP = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "app.py")
 MIME = "application/octet-stream"
@@ -86,6 +86,13 @@ def test_two_files_can_be_chosen_and_modes_follow_the_file():
     at.selectbox(key="selected_file_id").select("diff.dxf").run()
     assert any("差分DXF" in c and "5 件" in c for c in _captions(at))
     assert "<h4>Search</h4>" in _viewer_html(at) and '<input type="checkbox" data-layer="ADDED"' in _viewer_html(at)
+
+
+def test_legacy_diff_dxf_is_shown_with_layer_panel_and_legacy_caption():
+    at = _app()
+    _upload(at, [_file("legacy.dxf", make_dxf(LEGACY_LAYERS))])
+    assert any("差分DXF" in c and "旧形式" in c and "5 件" in c for c in _captions(at))
+    assert '<input type="checkbox" data-layer="ADDED"' in _viewer_html(at)
 
 
 def test_files_can_be_added_later():
